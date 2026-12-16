@@ -4,14 +4,15 @@
     position: relative;
     background-color: $color-dark;
 
-    // short dashes at the top, one per image
+    // short dashes in the top-left corner, one per image, level with the label on the right
+    // (so a long label and many dashes never run into each other)
     .mediaPagination {
         position: absolute;
-        top: 1.6rem;
-        left: 0;
-        right: 0;
+        top: 2.6rem; // middle of the label: 1.2rem from the top plus half its height
+        left: 1.2rem;
+        transform: translateY(-50%);
         display: flex;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 0.6rem;
         z-index: 10;
         pointer-events: none;

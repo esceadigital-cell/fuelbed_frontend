@@ -12,7 +12,7 @@ interface LogProps {
 
 const stepLabels = {
     rotation: "Rotation",
-    overview: "Overview",
+    overview: "Wide-angle",
     closeup: "Close-up",
 };
 
