@@ -3,9 +3,20 @@ import "./globals.scss";
 import ServiceWorkerRegister from "@/components/nestedComponents/serviceWorkerRegister/ServiceWorkerRegister";
 import localFont from "next/font/local";
 
-const myFont = localFont({
-    src: [{ path: "../fonts/die-grotesk-b-regular.woff2" }],
+// body text
+const mainFont = localFont({
+    src: [
+        { path: "../fonts/die-grotesk-a-regular.woff2", weight: "400", style: "normal" },
+        { path: "../fonts/die-grotesk-a-bold.woff2", weight: "700", style: "normal" },
+    ],
     variable: "--font-main",
+    display: "swap",
+});
+
+// large page titles
+const displayFont = localFont({
+    src: [{ path: "../fonts/die-grotesk-b-regular.woff2", weight: "400", style: "normal" }],
+    variable: "--font-display",
     display: "swap",
 });
 
@@ -24,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
-        <html lang="en" className={myFont.variable}>
+        <html lang="en" className={`${mainFont.variable} ${displayFont.variable}`}>
             <body>
                 <ServiceWorkerRegister />
                 <main>{children}</main>

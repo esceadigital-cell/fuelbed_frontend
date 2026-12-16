@@ -1,391 +1,414 @@
 @use "../../../styles/variables" as *;
 
+// Layers on the guide page, bottom to top:
+// page content, log bar (20), header (30, in Header.module.scss),
+// bottom bar with its popups and menu (35), checklist (36).
+
+$popup-anim: 0.25s;
+
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: $gap-small;
-    //height: calc(100vh - ($moduleTopBottomPadding * 2) - $headerHeight);
-    padding-bottom: calc(($adminBarHeight * 2) + 2rem);
+    // room for the log bar and bottom bar
+    padding-bottom: 15rem;
 
     &.checklistBtnIsVisible {
-        padding-bottom: calc(($adminBarHeight * 2) + 7rem);
+        padding-bottom: 20.8rem;
     }
 }
+
+.logZIndex {
+    position: relative;
+    z-index: 0;
+}
+
+// ---------- FLOATING LOG BAR ----------
+
+.logsNavBar {
+    position: fixed;
+    bottom: calc($adminBarHeight + 1.6rem);
+    left: $padding-mobile;
+    right: $padding-mobile;
+    z-index: 20;
+    display: flex;
+    flex-direction: column-reverse; // checklist button sits above the log bar
+    align-items: center;
+    gap: 1.2rem;
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+
+    .changeLogBtns {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 36rem;
+        height: 4.6rem;
+        background-color: $color-light;
+        border: $line-width solid $color-line-soft;
+        border-radius: $border-radius;
+    }
+
+    .changeLogBtn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 4.8rem;
+        height: 100%;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: $color-dark;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+    }
+}
+
+.logCount {
+    font-family: $font-body;
+    @include p-styles;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+
+    .currentLogCount {
+        font-weight: 500;
+    }
+}
+
+.checklistBtn {
+    @include btnDarkStyles;
+    width: 100%;
+    max-width: 36rem;
+    gap: 1rem;
+
+    .checklistBtnIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background-color: $color-orange;
+        color: $color-dark;
+    }
+}
+
+// ---------- CHECKLIST OVERLAY ----------
+
+.checklistWrapper {
+    position: fixed;
+    top: $headerHeight; // the header stays visible above it
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 36;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: $color-light;
+}
+
+// ---------- BOTTOM BAR ----------
 
 .guideHeader {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    //border-radius: $border-radius;
-    background-color: $color-dark;
-    color: $color-light;
+    z-index: 35;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: start;
-    border-top: 1px solid $color-grey;
-    padding: 1rem;
-    //max-width: calc($page-max-width - ($padding-tablet * 2));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: $adminBarHeight;
     max-width: $page-max-width;
     margin: 0 auto;
-    height: $adminBarHeight;
-    box-shadow: 0 5px 5px rgba($color-dark, 0.2);
-    //margin-top: 1rem;
-    //margin-bottom: 3rem;
+    padding: 0 1.2rem;
+    background-color: $color-dark;
+    color: $color-light;
 
     .leftIconsWrapper {
         display: flex;
         align-items: center;
-        gap: $gap-small;
-    }
-
-    .guideInfoTextWrapper {
-        //position: relative;
-
-        .infoIconWrapper {
-            position: relative;
-            z-index: 10;
-
-            .bgColor {
-                background-color: $color-dark;
-                max-width: fit-content;
-                border-radius: 50%;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                position: relative;
-                z-index: 2;
-            }
-        }
-
-        .guideText {
-            position: absolute;
-            top: 0;
-            left: 0;
-            transform: translate(21px, calc(-100% + 13px));
-            background-color: $color-light;
-            color: $color-dark;
-            border: 1px solid $color-light-dark;
-            border-radius: $border-radius;
-            display: flex;
-            flex-direction: column;
-            gap: $gap-medium;
-            z-index: 1;
-            width: calc(100vw - 6.5rem);
-            padding: 2rem;
-            clip-path: inset(100% 100% 0 0);
-            transition: clip-path 0.3s ease;
-            pointer-events: none; // can't be clicked/focused while hidden
-            overflow-y: auto;
-            max-height: calc(100dvh - 15rem);
-            will-change: clip-path;
-
-            /*&.isVirgin {
-                height: calc(100dvh - 15rem);
-                justify-content: center;
-            }*/
-
-            @media screen and (min-width: $breakpoint-mobile) {
-                max-width: calc(100vw - 7rem);
-            }
-
-            @media screen and (min-width: $page-max-width) {
-                max-width: 50rem;
-            }
-
-            &.isShown {
-                clip-path: inset(0 0 0 0); // fully revealed
-                pointer-events: auto;
-            }
-
-            button {
-                @include btnStyles;
-                background-color: $color-dark;
-                color: $color-light;
-                border: none;
-                border-radius: $border-radius;
-            }
-        }
-
-        .bgLayer {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            backdrop-filter: blur(3px);
-            background-color: rgba($color-dark, 0.3);
-            z-index: -10;
-            //display: flex;
-            //justify-content: center;
-            //align-items: center;
-        }
+        gap: 0.8rem;
     }
 }
 
-// Download button
-.downloadWrapper {
-    position: relative;
+// square outlined icon buttons in the bar
+.barBtn {
+    @include iconBtnStyles;
+    border-color: rgba($color-light, 0.1);
+    color: $color-light;
+}
 
-    .bgColor {
-        background-color: $color-dark;
-        max-width: fit-content;
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+.homeIconLink {
+    justify-self: center;
+}
+
+.burgerIconWrapper {
+    justify-self: end;
+}
+
+// shared look for the info and download popups: a card just above the bar
+@mixin guidePopup {
+    @include popupStyles;
+    position: fixed;
+    left: 1.2rem;
+    right: 1.2rem;
+    bottom: calc($adminBarHeight + 1.2rem);
+    max-width: $popup-max-width;
+    margin: 0 auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.8rem);
+    pointer-events: none; // can't be clicked while hidden
+    transition:
+        opacity $popup-anim ease,
+        transform $popup-anim ease,
+        visibility 0s linear $popup-anim;
+}
+
+@mixin guidePopupShown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+        opacity $popup-anim ease,
+        transform $popup-anim ease,
+        visibility 0s;
+}
+
+// ---------- INFO POPUP ----------
+
+.guideInfoTextWrapper {
+    .infoIconWrapper {
         position: relative;
-        z-index: 5;
+        z-index: 10;
+    }
 
-        transition: z-index 0s linear 0.3s;
+    .guideText {
+        @include guidePopup;
+        z-index: 2;
+        max-height: calc(100dvh - $headerHeight - $adminBarHeight - 2.4rem);
+        overflow-y: auto;
 
-        &.increseZIndex {
-            z-index: 11;
-
-            transition: z-index 0s;
+        p {
+            @include b1-styles;
         }
 
-        .downloadIcon {
-            background-color: transparent;
-            border: none;
-            display: flex;
+        button {
+            @include btnDarkStyles;
+            width: 100%;
+            flex: none;
+        }
+
+        &.isShown {
+            @include guidePopupShown;
         }
     }
 
-    .downloadPopup {
-        position: absolute;
-        top: 0;
-        left: 0;
-        transform: translate(21px, calc(-100% + 13px));
-        background-color: $color-light;
-        color: $color-dark;
-        border: 1px solid $color-light-dark;
-        border-radius: $border-radius;
+    .bgLayer {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background-color: $color-scrim;
+    }
+}
+
+// ---------- DOWNLOAD POPUP ----------
+
+.downloadWrapper {
+    .bgColor {
         display: flex;
-        flex-direction: column;
-        gap: $gap-medium;
-        z-index: 0;
-        width: max-content;
-        max-width: calc(100vw - 11rem);
-        padding: 2rem;
-        clip-path: inset(100% 100% 0 0);
-        pointer-events: none; // can't be clicked/focused while hidden
+    }
 
-        will-change: clip-path;
-        transition:
-            clip-path 0.3s,
-            z-index 0s linear 0.3s;
-
-        @media screen and (min-width: $page-max-width) {
-            max-width: 45rem;
-        }
+    .downloadPopup {
+        @include guidePopup;
+        z-index: 21;
 
         &.isOpen {
-            clip-path: inset(0 0 0 0); // fully revealed
-            pointer-events: auto;
-            z-index: 10;
-            transition:
-                clip-path 0.3s,
-                z-index 0s;
+            @include guidePopupShown;
+        }
+
+        .downloadHeading {
+            @include h2-styles;
+        }
+
+        .downloadText {
+            color: $color-muted;
         }
 
         .downloadBtnsContainer {
-            display: flex;
-            //flex-direction: column;
-            gap: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.8rem;
         }
 
         .downloadBtn {
             @include btnStyles;
-            background-color: $color-dark;
-            color: $color-light;
+            padding: 0 1.6rem;
+
+            &.primaryBtn {
+                @include btnDarkStyles;
+                padding: 0 1.6rem;
+            }
+
+            &:disabled {
+                opacity: 0.6;
+                cursor: default;
+            }
         }
 
         .spinnerWrapper {
             display: flex;
-            flex-direction: column;
-            //justify-content: center;
             align-items: center;
-            gap: $gap-medium;
+            gap: 1.2rem;
+            min-height: 4.6rem;
         }
     }
 
     .bgLayerDownloadPopup {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        backdrop-filter: blur(3px);
-        background-color: rgba($color-dark, 0.3);
-        z-index: 10;
-        //display: flex;
-        //justify-content: center;
-        //align-items: center;
+        inset: 0;
+        z-index: 20;
+        background-color: $color-scrim;
     }
 }
 
-.logCount {
-    text-align: center;
-    @include h2-styles;
-
-    .currentLogCount {
-        //color: $color-orange;
-        //font-size: 1.4em;
-        //background-color: $color-dark;
-        //border-radius: 50%;
-        //padding: 0.7rem;
-        //aspect-ratio: 1/1;
-        font-weight: bold;
-    }
-}
-
-.homeIconLink {
-    display: flex;
-}
-
-.burgerIconWrapper {
-    //max-width: fit-content;
-    display: flex;
-    justify-self: end;
-    background-color: transparent;
-    border: none;
-    //max-width: 3.5rem;
-    aspect-ratio: 1/1;
-
-    &.highZIndex {
-        z-index: 100;
-    }
-}
+// ---------- JUMP TO LOG MENU ----------
 
 .burgerMenu {
     position: fixed;
-    //top: calc($headerHeight + $moduleTopBottomPadding);
-    top: 0.3rem;
-    //bottom: 0.3rem;
-    bottom: $adminBarHeight;
-    right: 0.3rem;
-    width: calc(100vw - 5rem);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    width: 100%;
     max-width: 50rem;
-    //height: 100dvh;
-    max-height: 100dvh;
-    overflow-y: auto;
-    //padding: calc($moduleTopBottomPadding + $headerHeight + 0.5rem) $padding-mobile 1rem 1rem;
-    padding: 0 $padding-mobile 1rem 1rem;
-    background-color: $color-light;
-    //color: $color-light;
-    border-radius: $border-radius 0 0 $border-radius;
     display: flex;
     flex-direction: column;
-    //gap: $gap-small;
-    z-index: 100;
-    transform: translateX(calc(100% + 0.3rem));
-    transition: transform 0.3s;
+    overflow-y: auto;
     overscroll-behavior: contain;
-
-    @media screen and (min-width: $breakpoint-mobile) {
-        padding: $moduleTopBottomPadding $padding-tablet;
-    }
+    background-color: $color-dark;
+    color: $color-light;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 
     &.isOpen {
         transform: translateX(0);
     }
 
     .stickyContent {
-        display: flex;
-        flex-direction: column;
-        gap: $gap-small;
         position: sticky;
         top: 0;
-        background-color: $color-light;
         z-index: 1;
-        padding-top: 2rem;
-        padding-bottom: 1rem;
-        padding-left: 1rem;
-        border-bottom: 1px solid $color-grey;
-        color: $color-dark;
+        background-color: $color-dark;
+        padding: 0 $padding-mobile;
     }
 
     .burgerMenuTopRow {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-    }
-
-    .closeIconBtn {
-        max-width: fit-content;
-        align-self: flex-end;
-        background-color: transparent;
-        border: none;
-        display: flex;
-        border: 1px solid $color-grey;
-        margin-right: 1rem;
-        align-self: center;
+        justify-content: space-between;
+        gap: 1.6rem;
+        height: $headerHeight;
+        margin: 0 calc(-1 * $padding-mobile);
+        padding: 0 $padding-mobile;
+        border-bottom: $line-width solid $color-line-on-dark;
     }
 
     .burgerMenuHeading {
-        @include h2-styles;
-        font-weight: normal;
+        @include label-styles;
+        color: $color-muted-on-dark;
+    }
+
+    .closeIconBtn {
+        @include iconBtnStyles;
+        border-color: $color-line-on-dark;
+        color: $color-light;
     }
 
     .menuInstructions {
-        @include p-styles;
-        font-size: 1.3rem;
-        list-style-type: disc;
-        padding-left: 2.3rem;
+        @include small-styles;
+        padding: 2rem 0 1.6rem;
+        color: $color-muted-on-dark;
     }
 
     .logBtnsWrapper {
-        display: flex;
-        flex-direction: column;
-        gap: $gap-small;
-        //overflow-y: auto;
-        border-radius: $border-radius;
-        //background-color: $color-light-dark;
-        padding: 1rem;
+        margin: 0 $padding-mobile 3.2rem;
+        border-top: $line-width solid rgba($color-light, 0.2);
     }
 
     .logBtn {
-        @include btnStyles;
-        background-color: $color-light;
         position: relative;
-        //border: none;
-
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.6rem;
+        min-height: 4.8rem;
+        padding: 1.2rem 0;
+        border: none;
+        border-bottom: $line-width solid rgba($color-light, 0.2);
+        background-color: transparent;
+        color: $color-light;
+        text-align: left;
+        cursor: pointer;
+        touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
 
+        .currentMarker {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            @include label-styles;
+            color: $color-muted-on-dark;
+        }
+
+        .currentDot {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background-color: $color-orange;
+        }
+
+        // video preview while a log is held down
         .previewWrapper {
             position: absolute;
             top: 50%;
             left: 50%;
             --offset-y: 0px;
             transform: translate(-50%, calc(-50% + var(--offset-y)));
-            width: calc(100% - 3rem);
-            //height: fit-content;
-            //aspect-ratio: 7/4;
+            width: 100%;
             z-index: 10;
-            //border: 2px solid $color-orange;
-            border-radius: $border-radius;
             overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            background-color: black;
+            border: $line-width solid $color-line-on-dark;
+            border-radius: $border-radius;
+            background-color: $color-dark;
 
             .previewSpinner {
                 position: absolute;
-                top: 10px;
-                left: 10px;
-                //transform: translate(-50%, -50%);
+                top: 1rem;
+                left: 1rem;
                 z-index: -1;
                 max-width: 2rem;
             }
 
             .noPreviewMessage {
+                padding: 1.6rem;
                 color: $color-light;
-                padding: 1rem;
             }
         }
     }
@@ -393,92 +416,7 @@
 
 .burgerMenuBgLayer {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba($color-dark, 0.3);
-    backdrop-filter: blur(3px);
-    z-index: 20;
-}
-
-.logsNavBar {
-    position: fixed;
-    bottom: calc($adminBarHeight + 1rem);
-    left: $padding-mobile;
-    right: $padding-mobile;
-    max-width: calc($page-max-width - ($padding-tablet * 2));
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: $gap-small;
-
-    .changeLogBtns {
-        display: flex;
-        //grid-template-columns: 1fr 1fr;
-        //justify-content: space-between;
-        align-items: center;
-        //column-gap: $gap-medium;
-        justify-content: space-between;
-        //justify-content: center;
-        //background-color: $color-light;
-        border: 1px solid $color-dark;
-        //max-width: fit-content;
-        width: calc(100vw - 10rem);
-        max-width: 30rem;
-        margin: 0 auto;
-        border-radius: $border-radius;
-        overflow: hidden;
-        padding: 0.5rem 1rem;
-        background-color: $color-light;
-        box-shadow: 0 5px 5px rgba($color-dark, 0.2);
-    }
-
-    .changeLogBtn {
-        max-width: fit-content;
-        display: flex;
-        background-color: $color-light;
-        border: none;
-
-        &:disabled {
-            opacity: 0.2;
-        }
-
-        &.previousLogBtn {
-            transform: rotate(180deg);
-        }
-    }
-}
-
-.checklistBtn {
-    @include btnStyles;
-    //@include p-styles;
-    //font-size: 1.3rem;
-    //padding-left: 0.5rem;
-    //padding-right: 0.5rem;
-    background-color: $color-green;
-    //border: 2px solid $color-orange;
-    color: $color-dark;
-    flex: 1;
-    border: none;
-    //width: 100%;
-}
-
-.checklistWrapper {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background-color: $color-light;
-    z-index: 10;
-    padding-top: $headerHeight;
-}
-
-.logZIndex {
-    z-index: 0;
+    inset: 0;
+    z-index: 90;
+    background-color: $color-scrim;
 }

@@ -4,7 +4,6 @@ import { guide } from "@/types/types";
 import styles from "./Guide.module.scss";
 import React, { useEffect, useRef, useState, useLayoutEffect, Suspense } from "react";
 import Log from "./log/Log";
-import IconComponent from "@/components/nestedComponents/iconComponent/IconComponent";
 import VideoComponent from "@/components/nestedComponents/videoComponent/VideoComponent";
 import {
     downloadGuideForOffline,
@@ -15,6 +14,17 @@ import Checklist from "../checklist/Checklist";
 import GuideTitles from "./guideTitles/GuideTitles";
 import Spinner from "@/components/nestedComponents/spinner/Spinner";
 import Link from "next/link";
+import {
+    ArrowCircleLeftIcon,
+    ArrowCircleRightIcon,
+    CheckIcon,
+    CloseIcon,
+    DownloadDoneIcon,
+    DownloadIcon,
+    HomeIcon,
+    InfoIcon,
+    LogSearchIcon,
+} from "@/components/nestedComponents/icons/Icons";
 
 interface GuideProps {
     guide: guide;
@@ -204,43 +214,39 @@ export default function Guide(props: GuideProps) {
             <div className={styles.logsNavBar}>
                 <div className={styles.changeLogBtns}>
                     <button
+                        type="button"
+                        aria-label="Previous log"
                         className={`${styles.changeLogBtn} ${styles.previousLogBtn}`}
                         onClick={goToPrevious}
                         disabled={currentLogIndex === 0}
                     >
-                        <IconComponent
-                            src="/icons/arrow_circle_right_dark.png"
-                            alt="Previous log"
-                            width={50}
-                            height={50}
-                            unoptimized
-                        />
+                        <ArrowCircleLeftIcon size={24} />
                     </button>
                     <h1 className={styles.logCount}>
-                        LOG <span className={styles.currentLogCount}>{currentLogIndex + 1}</span> /{" "}
+                        Log <span className={styles.currentLogCount}>{currentLogIndex + 1}</span> of{" "}
                         {logs.length}
                     </h1>
                     <button
+                        type="button"
+                        aria-label="Next log"
                         className={`${styles.changeLogBtn} ${styles.nextLogBtn}`}
                         onClick={goToNext}
                         disabled={currentLogIndex === logs.length - 1}
                     >
-                        <IconComponent
-                            src="/icons/arrow_circle_right_dark.png"
-                            alt="Previous log"
-                            width={50}
-                            height={50}
-                            unoptimized
-                        />
+                        <ArrowCircleRightIcon size={24} />
                     </button>
                 </div>
                 {currentLogIndex === logs.length - 1 &&
                     props.guide.end_of_installation_checklist && (
                         <button
+                            type="button"
                             className={styles.checklistBtn}
                             onClick={() => setChecklistIsShown(true)}
                         >
-                            ✓ GO TO INSTALLATION CHECKLIST
+                            <span className={styles.checklistBtnIcon}>
+                                <CheckIcon size={14} strokeWidth={2.5} />
+                            </span>
+                            Go to installation checklist
                         </button>
                     )}
             </div>
@@ -260,15 +266,13 @@ export default function Guide(props: GuideProps) {
                 <div className={styles.leftIconsWrapper}>
                     <div className={styles.guideInfoTextWrapper}>
                         <div className={styles.infoIconWrapper} onClick={toggleInfoPopup}>
-                            <div className={styles.bgColor}>
-                                <IconComponent
-                                    src="/icons/info_circle_light.png"
-                                    width={35}
-                                    height={35}
-                                    alt="Info regarding this guide"
-                                    unoptimized
-                                />
-                            </div>
+                            <button
+                                type="button"
+                                className={`${styles.bgColor} ${styles.barBtn}`}
+                                aria-label="About this guide"
+                            >
+                                <InfoIcon size={22} />
+                            </button>
 
                             {guideTextIsShown && (
                                 <div
@@ -287,7 +291,9 @@ export default function Guide(props: GuideProps) {
                                 {props.guide.guideText && props.guide.guideText.length > 0 && (
                                     <p>{props.guide.guideText}</p>
                                 )}
-                                <button onClick={closeInfoPopup}>OK</button>
+                                <button type="button" onClick={closeInfoPopup}>
+                                    OK
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -298,26 +304,12 @@ export default function Guide(props: GuideProps) {
                             className={`${styles.bgColor} ${downloadPopupIsOpen ? styles.increseZIndex : undefined}`}
                         >
                             <button
-                                className={styles.downloadIcon}
+                                type="button"
+                                className={`${styles.downloadIcon} ${styles.barBtn}`}
+                                aria-label={isDownloaded ? "Guide downloaded" : "Download guide"}
                                 onClick={() => setDownloadPopupIsOpen((prev) => !prev)}
                             >
-                                {isDownloaded ? (
-                                    <IconComponent
-                                        src="/icons/download_done_light.png"
-                                        width={35}
-                                        height={35}
-                                        alt="Undownload guide"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <IconComponent
-                                        src="/icons/download_light.png"
-                                        width={35}
-                                        height={35}
-                                        alt="Download guide"
-                                        unoptimized
-                                    />
-                                )}
+                                {isDownloaded ? <DownloadDoneIcon size={22} /> : <DownloadIcon size={22} />}
                             </button>
                         </div>
                         {downloadPopupIsOpen && (
@@ -330,30 +322,31 @@ export default function Guide(props: GuideProps) {
                         <div
                             className={`${styles.downloadPopup} ${downloadPopupIsOpen ? styles.isOpen : undefined}`}
                         >
-                            {!isDownloading && (
-                                <p>
-                                    {isDownloaded
-                                        ? "This guide is downloaded"
-                                        : "Download this guide for offline use"}
-                                </p>
-                            )}
+                            <h2 className={styles.downloadHeading}>
+                                {isDownloading
+                                    ? "Downloading guide"
+                                    : isDownloaded
+                                      ? "This guide is downloaded"
+                                      : "Download this guide for offline use"}
+                            </h2>
 
-                            {isDownloading && (
-                                <div className={styles.spinnerWrapper}>
-                                    <p>This can take awhile...</p>
+                            {isDownloading ? (
+                                <div className={styles.spinnerWrapper} role="status">
                                     <Spinner />
+                                    <p>Downloading. This can take a while.</p>
                                 </div>
+                            ) : (
+                                <p className={styles.downloadText}>
+                                    {isDownloaded
+                                        ? "Find it under Downloaded guides on the home screen. It works without signal."
+                                        : `Saves all ${logs.length} logs to this device so the guide opens without signal. This can take a while.`}
+                                </p>
                             )}
 
                             {isDownloaded ? (
                                 <div className={styles.downloadBtnsContainer}>
                                     <button
-                                        className={styles.downloadBtn}
-                                        onClick={() => setDownloadPopupIsOpen(false)}
-                                    >
-                                        OK
-                                    </button>
-                                    <button
+                                        type="button"
                                         className={styles.downloadBtn}
                                         onClick={() => {
                                             handleRemoveDownload();
@@ -362,50 +355,63 @@ export default function Guide(props: GuideProps) {
                                     >
                                         Remove
                                     </button>
+                                    <button
+                                        type="button"
+                                        className={`${styles.downloadBtn} ${styles.primaryBtn}`}
+                                        onClick={() => setDownloadPopupIsOpen(false)}
+                                    >
+                                        Done
+                                    </button>
                                 </div>
                             ) : (
-                                <button
-                                    className={styles.downloadBtn}
-                                    disabled={isDownloading}
-                                    onClick={async () => {
-                                        const success = await handleDownload();
-                                        if (success) {
-                                            setTimeout(() => {
-                                                setDownloadPopupIsOpen(false);
-                                            }, 2000);
-                                        }
-                                    }}
-                                >
-                                    {isDownloading ? "Downloading..." : "Download"}
-                                </button>
+                                !isDownloading && (
+                                    <div className={styles.downloadBtnsContainer}>
+                                        <button
+                                            type="button"
+                                            className={styles.downloadBtn}
+                                            onClick={() => setDownloadPopupIsOpen(false)}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`${styles.downloadBtn} ${styles.primaryBtn}`}
+                                            disabled={isDownloading}
+                                            onClick={async () => {
+                                                const success = await handleDownload();
+                                                if (success) {
+                                                    setTimeout(() => {
+                                                        setDownloadPopupIsOpen(false);
+                                                    }, 2000);
+                                                }
+                                            }}
+                                        >
+                                            Download
+                                        </button>
+                                    </div>
+                                )
                             )}
                         </div>
                     </div>
                 </div>
 
-                <Link className={styles.homeIconLink} href={"/"}>
-                    <IconComponent
-                        src="/icons/home_light.png"
-                        alt="Go to homepage"
-                        width={35}
-                        height={35}
-                        unoptimized
-                    />
+                <Link
+                    className={`${styles.homeIconLink} ${styles.barBtn}`}
+                    href={"/"}
+                    aria-label="Go to homepage"
+                >
+                    <HomeIcon size={22} />
                 </Link>
 
                 {/* BURGER MENU */}
                 {/* ICON */}
                 <button
-                    className={`${styles.burgerIconWrapper} ${burgerMenuIsShown ? styles.highZIndex : undefined}`}
+                    type="button"
+                    aria-label="Jump to log"
+                    className={`${styles.burgerIconWrapper} ${styles.barBtn}`}
                     onClick={() => setBurgerMenuIsShown((prev) => !prev)}
                 >
-                    <IconComponent
-                        src="/icons/log_search_light.png"
-                        width={35}
-                        height={35}
-                        alt="Open burger menu"
-                        unoptimized
-                    />
+                    <LogSearchIcon size={22} />
                 </button>
 
                 {/* MENU */}
@@ -415,25 +421,20 @@ export default function Guide(props: GuideProps) {
                 >
                     <div className={styles.stickyContent}>
                         <div className={styles.burgerMenuTopRow}>
-                            <h2 className={styles.burgerMenuHeading}>JUMP TO SPECIFIC LOG</h2>
+                            <h2 className={styles.burgerMenuHeading}>Jump to log</h2>
                             <button
+                                type="button"
+                                aria-label="Close log menu"
                                 className={styles.closeIconBtn}
                                 onClick={() => setBurgerMenuIsShown(false)}
                             >
-                                <IconComponent
-                                    src="/icons/close_dark.png"
-                                    width={35}
-                                    height={35}
-                                    alt="Close burger menu"
-                                    unoptimized
-                                />
+                                <CloseIcon size={20} />
                             </button>
                         </div>
 
-                        <ul className={styles.menuInstructions}>
-                            <li>Hold down a button to preview the log</li>
-                            <li>Tap a button to go to the log</li>
-                        </ul>
+                        <p className={styles.menuInstructions}>
+                            Hold a log to preview it. Tap it to go there.
+                        </p>
                     </div>
 
                     <div className={styles.logBtnsWrapper}>
@@ -448,7 +449,13 @@ export default function Guide(props: GuideProps) {
                                 onPointerCancel={endPreview}
                                 onContextMenu={(e) => e.preventDefault()}
                             >
-                                LOG {i + 1}
+                                <span>Log {i + 1}</span>
+                                {i === currentLogIndex && (
+                                    <span className={styles.currentMarker}>
+                                        Current
+                                        <span className={styles.currentDot}></span>
+                                    </span>
+                                )}
                                 {/* LOG PREVIEW POPUP */}
                                 {logPreviewIndex === i && (
                                     <div

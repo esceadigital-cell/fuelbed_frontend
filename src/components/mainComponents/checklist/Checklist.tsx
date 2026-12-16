@@ -3,7 +3,7 @@ import styles from "./Checklist.module.scss";
 import ContentWrapper from "@/components/wrapperComponents/ContentWrapper/ContentWrapper";
 import BlockWrapper from "@/components/wrapperComponents/BlockWrapper/BlockWrapper";
 import Link from "next/link";
-import IconComponent from "@/components/nestedComponents/iconComponent/IconComponent";
+import { ArrowLeftIcon, CheckIcon } from "@/components/nestedComponents/icons/Icons";
 
 interface ChecklistProps {
     checklist: checkpoint[];
@@ -15,11 +15,16 @@ export default function Checklist(props: ChecklistProps) {
         <BlockWrapper>
             <ContentWrapper>
                 <section className={styles.wrapper}>
-                    <button className={styles.backBtn} onClick={() => props.closeChecklist()}>
+                    <button
+                        type="button"
+                        className={styles.backBtn}
+                        onClick={() => props.closeChecklist()}
+                    >
+                        <ArrowLeftIcon size={16} />
                         Back to guide
                     </button>
                     <div className={styles.list}>
-                        <h2>Installation checklist</h2>
+                        <h2 className={styles.heading}>Installation checklist</h2>
                         {props.checklist && props.checklist.length > 0 && (
                             <ul>
                                 {props.checklist.map((checkpoint: checkpoint) => (
@@ -32,12 +37,7 @@ export default function Checklist(props: ChecklistProps) {
                                             }
                                         >
                                             <span className={styles.tickBox}>
-                                                <div
-                                                    className={`${styles.line} ${styles.lineOne}`}
-                                                ></div>
-                                                <div
-                                                    className={`${styles.line} ${styles.lineTwo}`}
-                                                ></div>
+                                                <CheckIcon size={16} strokeWidth={2} />
                                             </span>
                                             <span className={styles.text}>
                                                 {checkpoint.checkpoint}

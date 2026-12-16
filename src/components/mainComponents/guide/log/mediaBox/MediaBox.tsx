@@ -3,10 +3,11 @@ import styles from "./MediaBox.module.scss";
 import { useEffect, useRef, useState } from "react";
 import ImageComponent from "@/components/nestedComponents/imageComponent/ImageComponent";
 import VideoComponent from "@/components/nestedComponents/videoComponent/VideoComponent";
-import IconComponent from "@/components/nestedComponents/iconComponent/IconComponent";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/nestedComponents/icons/Icons";
 
 interface MediaBoxProps {
     media: mediaType[];
+    label?: string; // shown in the corner, e.g. "Overview · 1 of 2"
 }
 
 export default function MediaBox(props: MediaBoxProps) {
@@ -116,36 +117,32 @@ export default function MediaBox(props: MediaBoxProps) {
             {props.media.length > 1 && (
                 <div className={styles.navButtons}>
                     <button
+                        type="button"
+                        aria-label="Previous image"
                         className={`${styles.navBtn} ${styles.prev}`}
                         onClick={goToPrevious}
                         disabled={currentIndex === 0}
                     >
-                        <div className={styles.btnBgColor}>
-                            <IconComponent
-                                src="/icons/arrow_circle_right_orange.png"
-                                alt="Previous"
-                                width={30}
-                                height={30}
-                                unoptimized
-                            />
-                        </div>
+                        <ChevronLeftIcon size={20} />
                     </button>
                     <button
+                        type="button"
+                        aria-label="Next image"
                         className={`${styles.navBtn} ${styles.next}`}
                         onClick={goToNext}
                         disabled={currentIndex === props.media.length - 1}
                     >
-                        <div className={styles.btnBgColor}>
-                            <IconComponent
-                                src="/icons/arrow_circle_right_orange.png"
-                                alt="Next"
-                                width={30}
-                                height={30}
-                                unoptimized
-                            />
-                        </div>
+                        <ChevronRightIcon size={20} />
                     </button>
                 </div>
+            )}
+
+            {props.label && (
+                <span className={styles.mediaTag}>
+                    {props.media.length > 1
+                        ? `${props.label} · ${currentIndex + 1} of ${props.media.length}`
+                        : props.label}
+                </span>
             )}
         </div>
     );

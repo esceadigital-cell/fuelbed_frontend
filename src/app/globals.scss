@@ -13,20 +13,22 @@ html {
 html,
 body {
     max-width: 100vw;
-    overflow-x: hidden;
+    // clip (not hidden) so the sticky header keeps working
+    overflow-x: clip;
 }
 
 body {
-    min-height: 100%;
     background-color: $color-light;
-    font-family: var(--font-main), sans-serif;
+    color: $color-dark;
+    font-family: $font-body;
+    @include p-styles;
     min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
 }
 
 a {
     color: $color-dark;
     text-decoration: none;
-    @include p-styles;
 }
 
 button,
@@ -34,7 +36,13 @@ input,
 select,
 textarea {
     font: inherit;
+    letter-spacing: inherit;
     color: $color-dark;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
 }
 
 p {
@@ -59,4 +67,9 @@ h3 {
 h4 {
     @include h4-styles;
     font-weight: 400;
+}
+
+svg {
+    display: block;
+    flex: none;
 }

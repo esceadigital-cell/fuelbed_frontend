@@ -2,177 +2,147 @@
 
 .bgLayer {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba($color-dark, 0.3);
+    inset: 0;
+    z-index: 50;
     display: flex;
     justify-content: center;
     align-items: center;
-    //filter: blur(5px);
-    backdrop-filter: blur(3px);
-    z-index: 2;
+    padding: 1.6rem;
+    background-color: $color-scrim;
 }
 
 .wrapper {
-    //border: 1px solid $color-dark;
-    //padding: 2rem;
-    background-color: $color-light;
-    margin: 1rem;
-    //height: min-content;
-    max-height: calc(100vh - 5rem);
-    max-height: calc(100dvh - 5rem);
-    //overflow-y: auto;
-    //overscroll-behavior: contain;
     position: relative;
-    border-radius: $border-radius;
-    //display: flex;
-    //flex-direction: column;
-    //align-self: center;
-    //gap: $gap-medium;
-    width: calc($page-max-width - (($padding-tablet * 4)));
-    max-width: 45rem;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-
-    .closeBtn {
-        position: absolute;
-        top: 1.7rem;
-        right: 2rem;
-        border: 1px solid $color-grey;
-
-        //align-self: flex-end; // right-hand side of the flex column
-        //margin-bottom: -3.5rem; // overlap the content below instead of pushing it down
-        z-index: 1; // stay above the content scrolling underneath
-        display: flex;
-        //width: fit-content;
-        //font-size: 3rem;
-        background-color: $color-light;
-        border-radius: $border-radius;
-    }
-
-    .scrollContent {
-        flex: 1 1 auto;
-        min-height: 0;
-        width: 100%;
-        //max-height: 100%;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        display: flex;
-        padding: 2rem;
-        flex-direction: column;
-        //align-self: center;
-        gap: $gap-medium;
-    }
+    width: 100%;
+    max-width: 56rem;
+    max-height: 100%;
+    overflow: hidden;
+    background-color: $color-light;
+    border-radius: $border-radius;
 
     > * {
         flex-shrink: 0;
     }
+}
 
-    .headingAnCloseBtn {
-        display: flex;
-        gap: $gap-medium;
-        align-items: end;
-        justify-content: space-between;
+.topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding: 1.6rem 2rem;
+    border-bottom: $line-width solid $color-line-soft;
 
-        .heading {
-            @include h2-styles;
-        }
+    .heading {
+        @include h2-styles;
     }
+}
 
-    .versionWrapper {
-        display: flex;
-        flex-direction: column;
-        gap: $gap-xs;
-    }
+.closeBtn {
+    @include iconBtnStyles;
+    background-color: $color-light;
+    color: $color-dark;
+}
 
-    .versionSelect {
-        padding: 0.2rem 0.5rem;
-        @include p-styles;
+.scrollContent {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+    padding: 2.4rem 2rem 2rem;
+}
+
+.sectionLabel {
+    @include label-styles;
+}
+
+.emptyText {
+    color: $color-muted;
+}
+
+.versionWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.versionSelect {
+    width: 100%;
+    height: 4.6rem;
+    padding: 0 4.4rem 0 1.6rem;
+    border: $line-width solid $color-line-soft;
+    border-radius: $border-radius;
+    background-color: $color-light;
+    // chevron on the right
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.6rem center;
+    background-size: 1.6rem 1.6rem;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.fuelbedsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+}
+
+.fuelbedsWrapper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 3.2rem 1.6rem;
+}
+
+// tile: image, then name, then "View guide"
+.fuelbedBtn,
+.noGuideAddedBox {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    color: $color-dark;
+
+    .imgWrapper {
+        order: 1;
+        position: relative;
         width: 100%;
-        border-radius: $border-radius;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
         background-color: $color-grey;
-        color: $color-dark;
-        border: 1px solid $color-light-dark;
     }
 
-    .singleVersion {
-        @include h4-styles;
+    .fuelbedHeading {
+        order: 2;
+        @include h2-styles;
+    }
+}
+
+.fuelbedLink {
+    display: block;
+}
+
+.seeGuideBtn {
+    order: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.noGuideAddedBox {
+    .imgWrapper,
+    .fuelbedHeading {
+        opacity: 0.5;
     }
 
-    .fuelbedsSection {
-        display: flex;
-        flex-direction: column;
-        gap: $gap-xs;
-
-        .fuelbedsWrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            align-content: start; // rows only as tall as their content
-            gap: $gap-small;
-
-            //border: 3px solid red;
-
-            //max-height: fit-content;
-            //border: 3px solid purple;
-
-            .fuelbedLink {
-                width: 100%;
-                //flex: 1;
-                //display: flex;
-                max-height: fit-content;
-
-                //border: 3px solid yellow;
-
-                .fuelbedBtn {
-                    //flex: 1;
-                    min-height: 100%;
-                    border: 1px solid $color-light-dark;
-                    border-radius: $border-radius;
-                    padding: 1rem;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 1rem;
-                    width: 100%;
-                    //text-align: center;
-                    //height: 100%;
-                    //justify-content: space-between;
-                    max-height: fit-content;
-
-                    //border: 3px solid green;
-
-                    .fuelbedHeading {
-                        flex-grow: 1;
-                    }
-
-                    .imgWrapper {
-                        width: 100%;
-                        aspect-ratio: 1/1;
-                        border-radius: 50%;
-                        overflow: hidden;
-                        border: 2px solid $color-orange;
-                    }
-                }
-            }
-
-            .seeGuideBtn {
-                @include btnStyles;
-                padding: 1rem 0rem;
-            }
-
-            .noGuideAddedBox {
-                display: flex;
-                flex-direction: column;
-                gap: $gap-small;
-                flex: 1;
-                background-color: rgba($color-dark, 0.8);
-                color: $color-light;
-                border-radius: $border-radius;
-                padding: 1rem;
-                border: 1px solid red;
-            }
-        }
+    p {
+        order: 3;
+        color: $color-muted;
     }
 }

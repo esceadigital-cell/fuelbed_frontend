@@ -3,7 +3,8 @@
 .notFoundWrapper {
     display: flex;
     flex-direction: column;
-    gap: $gap-small;
+    gap: 2rem;
+    padding: 3.2rem 0 4.8rem;
 
     .errorPageBtn {
         @include btnStyles;

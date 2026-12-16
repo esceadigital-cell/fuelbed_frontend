@@ -6,12 +6,22 @@ $color-grey: #edeceb;
 $color-green: rgb(113, 247, 113);
 $color-dark-green: rgb(69, 207, 69);
 $color-light-dark: #1414141a;
-//$color-light-dark: #969393;
+
+// Lines and muted text (escea.com style: thin rules instead of boxes)
+$line-width: 1.5px;
+$color-line: rgba($color-dark, 0.2); // dividers between rows
+$color-line-soft: rgba($color-dark, 0.1); // outlines on buttons and popups
+$color-line-faint: rgba($color-dark, 0.05); // header bottom border
+$color-muted: rgba($color-dark, 0.6); // secondary text and labels
+$color-scrim: rgba($color-dark, 0.5); // dark layer behind popups
+$color-line-on-dark: rgba($color-light, 0.15);
+$color-muted-on-dark: rgba($color-light, 0.6);
 
 // lengths
 $page-max-width: 1000px;
-$headerHeight: 40px;
-$adminBarHeight: 75px;
+$headerHeight: 64px;
+$adminBarHeight: 64px;
+$popup-max-width: 48rem;
 
 // Gaps
 $gap-xs: 0.5rem;
@@ -25,47 +35,127 @@ $breakpoint-mobile: 480px;
 $breakpoint-tablet: 768px;
 
 // Paddings
-$padding-mobile: 0.5rem;
+$padding-mobile: 2rem;
 $padding-tablet: 4.5rem;
-$moduleTopBottomPadding: 0.5rem;
+$moduleTopBottomPadding: 0;
 
 // Border radius
 $border-radius: 0.4rem;
 
+// Fonts
+$font-body: var(--font-main), Arial, sans-serif;
+$font-display: var(--font-display), Arial, sans-serif;
+
 // MIXINS
+
+// body text, 15px
 @mixin p-styles {
     font-size: 1.5rem;
-    letter-spacing: 0.1rem;
-    line-height: 2rem;
+    letter-spacing: -0.015rem;
+    line-height: 1.23;
 }
 
+// larger body text, 16px (log text, links in popups)
+@mixin b1-styles {
+    font-size: 1.6rem;
+    letter-spacing: -0.016rem;
+    line-height: 1.2;
+}
+
+// page titles, 36px in the display font
 @mixin h1-styles {
-    font-size: 2rem;
-    letter-spacing: 0.1rem;
+    font-family: $font-display;
+    font-size: 3.6rem;
+    letter-spacing: -0.072rem;
+    line-height: 1.1;
 }
 
+// popup and list titles, 22px
 @mixin h2-styles {
-    font-size: 1.8rem;
-    letter-spacing: 0.1rem;
+    font-size: 2.2rem;
+    letter-spacing: -0.044rem;
+    line-height: 1.1;
 }
 
 @mixin h3-styles {
-    font-size: 1.5rem;
-    letter-spacing: 0.1rem;
+    @include h2-styles;
 }
 
 @mixin h4-styles {
-    font-size: 1.4rem;
-    letter-spacing: 0.1rem;
+    @include p-styles;
 }
 
+// small uppercase labels, 12px
+@mixin label-styles {
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.084rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+// small notes, 12px
+@mixin small-styles {
+    font-size: 1.2rem;
+    letter-spacing: 0.024rem;
+    line-height: 1.3;
+}
+
+// outlined button
 @mixin btnStyles {
-    //background-color: $color-grey;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 4.6rem;
+    padding: 0 2.4rem;
     background-color: transparent;
-    border: 1px solid $color-light-dark;
+    border: $line-width solid $color-line-soft;
     border-radius: $border-radius;
-    padding: 1rem 1.5rem;
-    font-size: 1.3rem;
+    color: $color-dark;
+    font-size: 1.5rem;
+    letter-spacing: 0;
     text-align: center;
-    letter-spacing: 0.1rem;
+    cursor: pointer;
+}
+
+// filled dark button
+@mixin btnDarkStyles {
+    @include btnStyles;
+    background-color: $color-dark;
+    border-color: $color-dark;
+    color: $color-light;
+}
+
+// square 44px icon button
+@mixin iconBtnStyles {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 4.4rem;
+    height: 4.4rem;
+    padding: 0;
+    background-color: transparent;
+    border: $line-width solid $color-line-soft;
+    border-radius: $border-radius;
+    color: inherit;
+    cursor: pointer;
+}
+
+// popup card on the light background
+@mixin popupStyles {
+    background-color: $color-light;
+    color: $color-dark;
+    border: $line-width solid $color-line-soft;
+    border-radius: $border-radius;
+    padding: 2.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+// a row with a divider below it
+@mixin rowStyles {
+    border-bottom: $line-width solid $color-line;
 }

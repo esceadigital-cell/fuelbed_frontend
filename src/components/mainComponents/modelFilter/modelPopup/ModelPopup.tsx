@@ -3,7 +3,7 @@ import styles from "./ModelPopup.module.scss";
 import { useState } from "react";
 import Link from "next/link";
 import ImageComponent from "@/components/nestedComponents/imageComponent/ImageComponent";
-import IconComponent from "@/components/nestedComponents/iconComponent/IconComponent";
+import { ArrowCircleRightIcon, CloseIcon } from "@/components/nestedComponents/icons/Icons";
 
 interface ModelPopupProps {
     model: model;
@@ -25,30 +25,35 @@ export default function ModelPopup(props: ModelPopupProps) {
 
     return (
         <div className={styles.bgLayer} onClick={props.closePopup}>
-            <div className={styles.wrapper} onClick={(e) => e.stopPropagation()}>
-                {/* CLOSE BUTTON */}
-                <div className={styles.closeBtn} onClick={props.closePopup}>
-                    <IconComponent
-                        src="/icons/close_dark.png"
-                        alt="Close model popup"
-                        width={35}
-                        height={35}
-                        unoptimized
-                    />
+            <div
+                className={styles.wrapper}
+                role="dialog"
+                aria-modal="true"
+                aria-label={model.title}
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* MODEL HEADING AND CLOSE BUTTON */}
+                <div className={styles.topBar}>
+                    <h3 className={styles.heading}>{model.title}</h3>
+                    <button
+                        type="button"
+                        className={styles.closeBtn}
+                        aria-label="Close model popup"
+                        onClick={props.closePopup}
+                    >
+                        <CloseIcon size={20} />
+                    </button>
                 </div>
 
                 <div className={styles.scrollContent}>
-                    {/* MODEL HEADING */}
-                    <div className={styles.headingAnCloseBtn}>
-                        <h3 className={styles.heading}>{model.title}</h3>
-                    </div>
-
                     {/* VERSIONS */}
-                    {!model.versions?.length && <h4>No versions of this model added yet</h4>}
+                    {!model.versions?.length && (
+                        <p className={styles.emptyText}>No versions of this model added yet</p>
+                    )}
 
                     {model.versions && model.versions.length > 1 && (
                         <div className={styles.versionWrapper}>
-                            <h4>Version</h4>
+                            <h4 className={styles.sectionLabel}>Version</h4>
 
                             {/* SELECT */}
                             <select
@@ -74,7 +79,7 @@ export default function ModelPopup(props: ModelPopupProps) {
                     {selectedVersion &&
                         (selectedVersion.fuelbeds?.length ? (
                             <div className={styles.fuelbedsSection}>
-                                <h4>Fuelbeds</h4>
+                                <h4 className={styles.sectionLabel}>Fuelbeds</h4>
 
                                 <div className={styles.fuelbedsWrapper}>
                                     {selectedVersion.fuelbeds.map((fuelbed) =>
@@ -97,15 +102,16 @@ export default function ModelPopup(props: ModelPopupProps) {
                                                     <h4 className={styles.fuelbedHeading}>
                                                         {fuelbed.fuelbed?.title}
                                                     </h4>
-                                                    {fuelbed.fuelbed?.image && (
-                                                        <div className={styles.imgWrapper}>
+                                                    <div className={styles.imgWrapper}>
+                                                        {fuelbed.fuelbed?.image && (
                                                             <ImageComponent
                                                                 image={fuelbed.fuelbed.image}
                                                             />
-                                                        </div>
-                                                    )}
+                                                        )}
+                                                    </div>
                                                     <div className={styles.seeGuideBtn}>
-                                                        SEE GUIDE
+                                                        View guide
+                                                        <ArrowCircleRightIcon size={20} />
                                                     </div>
                                                 </div>
                                             </Link>
@@ -114,15 +120,24 @@ export default function ModelPopup(props: ModelPopupProps) {
                                                 key={fuelbed.id}
                                                 className={styles.noGuideAddedBox}
                                             >
-                                                <h4>{fuelbed.fuelbed?.title}</h4>
-                                                <p>No guide added for this fuelbed yet</p>
+                                                <h4 className={styles.fuelbedHeading}>
+                                                    {fuelbed.fuelbed?.title}
+                                                </h4>
+                                                <div className={styles.imgWrapper}>
+                                                    {fuelbed.fuelbed?.image && (
+                                                        <ImageComponent
+                                                            image={fuelbed.fuelbed.image}
+                                                        />
+                                                    )}
+                                                </div>
+                                                <p>No guide added yet</p>
                                             </div>
                                         ),
                                     )}
                                 </div>
                             </div>
                         ) : (
-                            <h4>No fuelbeds added to this version yet</h4>
+                            <p className={styles.emptyText}>No fuelbeds added to this version yet</p>
                         ))}
                 </div>
             </div>

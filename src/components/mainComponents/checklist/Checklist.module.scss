@@ -4,96 +4,82 @@
     background-color: $color-light;
     display: flex;
     flex-direction: column;
-    gap: $gap-medium;
-    padding-bottom: $gap-large;
+    gap: 3.2rem;
+    padding: 2.4rem 0 4.8rem;
 
     .backBtn {
         @include btnStyles;
-        max-width: fit-content;
+        align-self: flex-start;
+        min-height: 4.4rem;
+        padding: 1rem 1.6rem;
+        border-color: $color-line;
+        letter-spacing: -0.015rem;
     }
 
     .list {
         display: flex;
         flex-direction: column;
-        gap: $gap-medium;
-        //padding: 0 2rem;
+        gap: 3.2rem;
+    }
+
+    .heading {
+        @include h1-styles;
     }
 
     ul {
         list-style: none;
-        @include p-styles;
-        display: flex;
-        flex-direction: column;
-        gap: $gap-medium;
-        padding: 2rem;
-        border-radius: $border-radius;
-        background-color: $color-grey;
+        border-top: $line-width solid $color-line;
 
         li {
             .checkpoint {
+                @include rowStyles;
                 display: flex;
-                align-items: center;
-                gap: $gap-small;
+                width: 100%;
+                align-items: flex-start;
+                gap: 1.6rem;
+                padding: 1.6rem 0;
+                border-top: none;
+                border-left: none;
+                border-right: none;
                 background-color: transparent;
-                border: none;
+                text-align: left;
+                cursor: pointer;
 
                 .tickBox {
-                    width: 3rem;
-                    height: 3rem;
-                    border-radius: $border-radius;
-                    aspect-ratio: 1/1;
-                    background-color: white;
-                    border: 1px solid $color-dark;
+                    flex: none;
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    position: relative;
+                    width: 2.4rem;
+                    height: 2.4rem;
+                    margin-top: -0.3rem;
+                    border: $line-width solid $color-line;
+                    border-radius: $border-radius;
+                    background-color: $color-light;
+                    color: $color-light;
+                    transition:
+                        background-color 0.2s,
+                        border-color 0.2s;
 
-                    .line {
-                        width: 100%;
-                        height: 3px;
-                        position: absolute;
-                        border-radius: $border-radius;
-
-                        &.lineOne {
-                            transform: rotate(45deg);
-                        }
-                        &.lineTwo {
-                            transform: rotate(-45deg);
-                        }
+                    svg {
+                        opacity: 0;
                     }
                 }
 
-                &.checked {
-                    .tickBox {
-                        //background-color: $color-orange;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        padding: 1px;
+                &.checked .tickBox {
+                    background-color: $color-dark;
+                    border-color: $color-dark;
 
-                        .line {
-                            background-color: $color-dark;
-                        }
+                    svg {
+                        opacity: 1;
                     }
-                }
-
-                .text {
-                    text-align: left;
                 }
             }
         }
     }
 
     .doneBtn {
-        @include btnStyles;
-        //max-width: fit-content;
-        align-self: center;
-        background-color: $color-dark-green;
-        //color: $color-orange;
-        border: none;
+        @include btnDarkStyles;
         width: 100%;
-        //max-width: 10rem;
-        //margin-top: $gap-medium;
     }
 }

@@ -1,117 +1,129 @@
 @use "../../../../styles/variables" as *;
 
 .wrapper {
-    //padding: 1rem;
-    //border: 1px solid $color-dark;
-    border-radius: $border-radius;
     display: flex;
     flex-direction: column;
-    gap: $gap-medium;
 
     .mediaWrapper {
-        border: 1px solid $color-dark;
-        overflow: hidden;
-        //border-bottom: none;
-        border-radius: $border-radius $border-radius 0 0;
         position: relative;
         z-index: 2;
+        overflow: hidden;
+        background-color: $color-dark;
+        // edge to edge on phones
+        margin: 0 calc(-1 * $padding-mobile);
+
+        @media screen and (min-width: $breakpoint-mobile) {
+            margin: 0;
+        }
     }
+
+    // Rotation / Overview / Close-up tabs, with a progress line underneath:
+    // a small square under each tab, gaps in the line around the squares,
+    // and the line filled dark up to the active tab. The line starts at the
+    // first square and ends at the last one.
+    $line-filled: $color-dark;
+    // solid greys (not see-through), so line pieces drawn over the base line don't look darker
+    $line-empty: mix($color-dark, $color-light, 15%);
+    $square-empty: mix($color-dark, $color-light, 25%);
+    $square-size: 0.7rem;
+    $square-gap: 0.85rem; // half the gap in the line: half a square plus spacing
 
     .stepBtns {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        margin-top: -1px; //
-        z-index: 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-bottom: $line-width; // room for the line under the tabs
 
         button {
-            border: 1px solid $color-grey;
-            //border-top: 4px solid $color-orange;
-            background-color: $color-light;
-            padding: 1rem 0;
-            font-size: 1.3rem;
-            appearance: none;
+            // colours of this tab's piece of the line, left and right of its square
+            --line-left: #{$line-filled};
+            --line-right: #{$line-filled};
+            --square: #{$line-filled};
+
+            position: relative;
+            min-height: 4.4rem;
+            padding: 1.3rem 0;
+            border: none;
+            background-color: transparent;
+            text-align: center;
+            cursor: pointer;
             -webkit-appearance: none;
-            outline: none;
-            border-radius: 0 0 $border-radius $border-radius;
-            position: relative;
-            z-index: 1;
-            letter-spacing: 0.1rem;
+            appearance: none;
 
-            &.middleBtn {
-                border-left: none;
-                border-right: none;
+            // the line, with a gap in the middle for the square. It reaches 1px into
+            // the next tab, so no seam shows where two tabs meet (the overlapping
+            // pieces are always the same colour)
+            &::before {
+                content: "";
+                position: absolute;
+                left: -1px;
+                right: -1px;
+                bottom: 0;
+                height: $line-width;
+                background: linear-gradient(
+                    to right,
+                    var(--line-left) 0,
+                    var(--line-left) calc(50% - $square-gap),
+                    transparent calc(50% - $square-gap),
+                    transparent calc(50% + $square-gap),
+                    var(--line-right) calc(50% + $square-gap),
+                    var(--line-right) 100%
+                );
             }
 
+            // the square, centred on the line
+            &::after {
+                content: "";
+                position: absolute;
+                left: 50%;
+                bottom: calc(($line-width * 0.5) - ($square-size * 0.5));
+                width: $square-size;
+                height: $square-size;
+                transform: translateX(-50%);
+                background-color: var(--square);
+                transition: background-color 0.2s;
+            }
+
+            // no line before the first square or after the last one
+            &:first-child::before {
+                clip-path: inset(0 0 0 50%);
+            }
+
+            &:last-child::before {
+                clip-path: inset(0 50% 0 0);
+            }
+
+            // only one view: no line or square at all
+            &:only-child::after {
+                display: none;
+            }
+
+            // active tab: orange square, line after it not filled yet
             &.active {
-                border: 1px solid $color-dark; //
-
-                border-top: none;
-                position: relative;
-                z-index: 3;
-                background-color: $color-light;
-                //background-color: rgba($color-orange, 0.1);
-                //color: $color-light;
-
-                box-shadow: 0px 5px 5px rgba($color-orange, 0.2);
+                --line-right: #{$line-empty};
+                --square: #{$color-orange};
             }
-        }
-    }
 
-    .lineIndicatorWrapper {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        align-items: center;
-        container-type: inline-size; // lets children measure the grid's width with cqw
-        isolation: isolate; // keeps the lines' negative z-index inside this element
-        margin-top: $gap-small;
-
-        .dot {
-            position: relative;
-            width: 1rem;
-            aspect-ratio: 1/1;
-            border-radius: 50%;
-            background-color: rgba($color-dark, 0.7);
-            justify-self: center;
-
-            &.activeDot {
-                background-color: $color-orange;
+            // tabs after the active one: not reached yet
+            &.active ~ button {
+                --line-left: #{$line-empty};
+                --line-right: #{$line-empty};
+                --square: #{$square-empty};
             }
-        }
-
-        // dots and lines after the active dot go back to grey
-        .dot.activeDot ~ .dot,
-        .dot.activeDot ~ .dot::before {
-            background-color: $color-grey;
-        }
-
-        // every dot except the first draws a line back to the previous dot
-        .dot + .dot::before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            // start a dot radius plus a gap away from this dot's centre
-            right: calc(50% + 0.75rem + 0.4rem);
-            // one column, minus a dot radius and a gap at each end
-            width: calc(100cqw / 3 - 1.5rem - 0.8rem);
-            height: 0.2rem;
-            transform: translateY(-50%);
-            border-radius: $border-radius;
-            z-index: -1;
-            background-color: rgba($color-dark, 0.7);
         }
     }
 
     .logTextWrapper {
-        padding: 0 1rem;
-        //background-color: $color-grey;
-        //border: 1px solid $color-dark;
-        border-radius: $border-radius;
         display: flex;
         flex-direction: column;
-        gap: $gap-xs;
+        gap: 1.2rem;
+        padding-top: 2.4rem;
 
         .logNumber {
-            @include h4-styles;
+            @include label-styles;
+        }
+
+        .logText {
+            @include b1-styles;
         }
     }
 }

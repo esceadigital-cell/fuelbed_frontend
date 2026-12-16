@@ -2,21 +2,24 @@
 
 .container {
     position: relative;
+    background-color: $color-dark;
 
+    // short dashes at the top, one per image
     .mediaPagination {
         position: absolute;
-        top: 0.7rem;
-        left: 50%;
-        transform: translateX(-50%);
+        top: 1.6rem;
+        left: 0;
+        right: 0;
         display: flex;
-        gap: 0.7rem;
+        justify-content: center;
+        gap: 0.6rem;
         z-index: 10;
+        pointer-events: none;
 
         .dot {
-            width: 0.7rem;
-            aspect-ratio: 1/1;
-            border-radius: 50%;
-            background-color: $color-grey;
+            width: 2.4rem;
+            height: $line-width;
+            background-color: rgba($color-light, 0.4);
 
             &.activeDot {
                 background-color: $color-orange;
@@ -33,6 +36,11 @@
         scroll-behavior: smooth;
         transition: height 0.3s;
         background-color: $color-dark;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
 
         .mediaItem {
             flex: 0 0 100%;
@@ -43,36 +51,47 @@
     .navBtn {
         position: absolute;
         top: 50%;
-        //transform: translateY(-50%);
-        height: 6rem;
-        padding: 0;
-        border: none;
-        background-color: transparent;
+        z-index: 10;
+        width: 4.4rem;
+        height: 4.4rem;
+        margin-top: -2.2rem;
         display: flex;
         justify-content: center;
         align-items: center;
+        padding: 0;
+        border: $line-width solid rgba($color-light, 0.1);
+        border-radius: $border-radius;
+        background-color: rgba($color-light, 0.15);
+        color: $color-light;
+        cursor: pointer;
         transition: opacity 0.2s;
-
-        .btnBgColor {
-            background-color: rgba($color-dark, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-        }
 
         &:disabled {
             opacity: 0;
+            pointer-events: none;
         }
 
         &.prev {
-            left: 0;
-            transform: translate(0.2rem, -50%) rotate(180deg);
+            left: 1.2rem;
         }
 
         &.next {
-            right: 0;
-            transform: translate(-0.2rem, -50%);
+            right: 1.2rem;
         }
+    }
+
+    // "Overview · 1 of 2" in the bottom-left corner
+    .mediaTag {
+        position: absolute;
+        left: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 10;
+        padding: 0.6rem 0.8rem;
+        border: $line-width solid rgba($color-light, 0.1);
+        border-radius: $border-radius;
+        background-color: rgba($color-dark, 0.2);
+        color: $color-light;
+        @include label-styles;
+        pointer-events: none;
     }
 }

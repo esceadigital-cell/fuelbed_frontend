@@ -2,21 +2,21 @@
 
 .wrapper {
     display: flex;
-    //justify-content: start;
-    //width: 100%;
     max-width: fit-content;
 }
 
 .spinner {
-    width: 4rem;
+    width: 2.4rem;
     aspect-ratio: 1/1;
     border-radius: 50%;
-    border: 5px solid rgba($color-grey, 0.2);
-    border-top: 5px solid $color-orange;
-    animation: spin 0.8s linear infinite;
+    border: $line-width solid rgba($color-dark, 0.1);
+    border-top-color: $color-orange;
+    animation: spin 0.9s linear infinite;
 
+    // on dark backgrounds
     &.isGrey {
-        border-top: 5px solid grey;
+        border-color: rgba($color-light, 0.15);
+        border-top-color: rgba($color-light, 0.6);
     }
 }
 

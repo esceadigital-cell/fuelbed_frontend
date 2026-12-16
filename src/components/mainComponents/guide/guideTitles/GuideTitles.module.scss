@@ -1,28 +1,22 @@
 @use "../../../../styles/variables" as *;
-.modelHeading {
-    @include p-styles;
-    //font-weight: 800;
 
-    .modelTitle {
-        @include p-styles;
-        font-weight: normal;
-    }
+.rows {
+    border-top: $line-width solid $color-line;
 }
 
-.versionHeading {
-    @include p-styles;
-
-    .versionTitle {
-        @include p-styles;
-        font-weight: normal;
-    }
+.row {
+    @include rowStyles;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding: 1.2rem 0;
 }
 
-.fuelbedHeading {
-    @include p-styles;
+.label {
+    font-weight: 500;
+    letter-spacing: 0;
+}
 
-    .fuelbedTitle {
-        @include p-styles;
-        font-weight: normal;
-    }
+.value {
+    text-align: right;
 }

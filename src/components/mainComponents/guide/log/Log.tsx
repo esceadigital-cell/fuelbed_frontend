@@ -10,6 +10,12 @@ interface LogProps {
     logIndex: number;
 }
 
+const stepLabels = {
+    rotation: "Rotation",
+    overview: "Overview",
+    closeup: "Close-up",
+};
+
 export default function Log(props: LogProps) {
     const [currentStep, setCurrentStep] = useState<"rotation" | "overview" | "closeup" | "">("");
 
@@ -34,81 +40,56 @@ export default function Log(props: LogProps) {
                 ? props.log.closeupPlacement
                 : null;
 
-    const hasRotationMedia = props.log.rotating3d && props.log.rotating3d.length > 0;
-    const hasOverviewMedia = props.log.overviewPlacement && props.log.overviewPlacement.length > 0;
-    const hasCloseupMedia = props.log.closeupPlacement && props.log.closeupPlacement.length > 0;
-
-    const stepCount = Number(hasRotationMedia) + Number(hasOverviewMedia) + Number(hasCloseupMedia);
-
     return (
         <div className={styles.wrapper}>
             <div className={styles.allMediaWrapper}>
                 <div className={styles.mediaWrapper}>
-                    {currentStep && currentMedia && <MediaBox media={currentMedia} />}
+                    {currentStep && currentMedia && (
+                        <MediaBox media={currentMedia} label={stepLabels[currentStep]} />
+                    )}
                 </div>
 
-                <div className={styles.stepBtns}>
+                <div className={styles.stepBtns} role="tablist" aria-label="View">
                     {props.log.rotating3d && props.log.rotating3d.length > 0 && (
                         <button
-                            className={`${currentStep === "rotation" ? styles.active : undefined}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={currentStep === "rotation"}
+                            className={`${currentStep === "rotation" ? styles.active : ""}`}
                             onClick={() => setCurrentStep("rotation")}
                         >
-                            ROTATION
+                            {stepLabels.rotation}
                         </button>
                     )}
                     {props.log.overviewPlacement && props.log.overviewPlacement.length > 0 && (
                         <button
-                            className={`${currentStep === "overview" ? styles.active : undefined} ${styles.middleBtn}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={currentStep === "overview"}
+                            className={`${currentStep === "overview" ? styles.active : ""} ${styles.middleBtn}`}
                             onClick={() => setCurrentStep("overview")}
                         >
-                            OVERVIEW
+                            {stepLabels.overview}
                         </button>
                     )}
                     {props.log.closeupPlacement && props.log.closeupPlacement.length > 0 && (
                         <button
-                            className={`${currentStep === "closeup" ? styles.active : undefined}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={currentStep === "closeup"}
+                            className={`${currentStep === "closeup" ? styles.active : ""}`}
                             onClick={() => setCurrentStep("closeup")}
                         >
-                            CLOSEUP
+                            {stepLabels.closeup}
                         </button>
                     )}
                 </div>
-
-                {/* INDICATOR LINES AND DOTS */}
-                {stepCount > 1 && (
-                    <div className={styles.lineIndicatorWrapper}>
-                        {hasRotationMedia && (
-                            <div
-                                className={`${styles.dot} ${currentStep === "rotation" ? styles.activeDot : ""}`}
-                                onClick={() => setCurrentStep("rotation")}
-                            ></div>
-                        )}
-
-                        {hasOverviewMedia && (
-                            <>
-                                <div
-                                    className={`${styles.dot} ${currentStep === "overview" ? styles.activeDot : ""}`}
-                                    onClick={() => setCurrentStep("overview")}
-                                ></div>
-                            </>
-                        )}
-
-                        {hasCloseupMedia && (
-                            <>
-                                <div
-                                    className={`${styles.dot} ${currentStep === "closeup" ? styles.activeDot : ""}`}
-                                    onClick={() => setCurrentStep("closeup")}
-                                ></div>
-                            </>
-                        )}
-                    </div>
-                )}
             </div>
 
             {props.log.logText && (
                 <div className={styles.logTextWrapper}>
                     <p className={styles.logNumber}>LOG {props.logIndex + 1}</p>
-                    <p>{props.log.logText}</p>
+                    <p className={styles.logText}>{props.log.logText}</p>
                 </div>
             )}
         </div>
