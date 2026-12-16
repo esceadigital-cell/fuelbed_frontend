@@ -1,0 +1,17 @@
+@use "../../../../styles/variables" as *;
+
+.path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    // one line of text plus padding, also kept while the text loads
+    min-height: calc(1.2rem * 1.3 + 3.2rem);
+    padding: 1.6rem 0;
+    @include small-styles;
+    color: $color-muted;
+}
+
+.separator {
+    color: rgba($color-dark, 0.3);
+}

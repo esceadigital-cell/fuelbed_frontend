@@ -12,6 +12,7 @@ import {
 } from "@/lib/offlineGuide";
 import Checklist from "../checklist/Checklist";
 import GuideTitles from "./guideTitles/GuideTitles";
+import GuidePath, { GuidePathPlaceholder } from "./guidePath/GuidePath";
 import Spinner from "@/components/nestedComponents/spinner/Spinner";
 import Link from "next/link";
 import {
@@ -205,6 +206,11 @@ export default function Guide(props: GuideProps) {
                     : undefined
             }`}
         >
+            {/* MODEL / VERSION / FUELBED */}
+            <Suspense fallback={<GuidePathPlaceholder />}>
+                <GuidePath />
+            </Suspense>
+
             {/* SPECIFIC LOG */}
             <div className={styles.logZIndex}>
                 <Log log={currentLog} logIndex={currentLogIndex} />

@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../../../../styles/variables" as *;
 
 .wrapper {
@@ -25,8 +26,8 @@
     // starts at the first square and ends at the last one.
     $line-filled: $color-dark;
     // solid greys (not see-through), so line pieces drawn over each other don't look darker
-    $line-empty: mix($color-dark, $color-light, 15%);
-    $square-empty: mix($color-dark, $color-light, 25%);
+    $line-empty: color.mix($color-dark, $color-light, 15%);
+    $square-empty: color.mix($color-dark, $color-light, 25%);
     $square-size: 0.7rem;
     $square-gap: 0.85rem; // half the gap in the line: half a square plus spacing
     $line-drop: 1.4rem; // space between the tabs and the line
