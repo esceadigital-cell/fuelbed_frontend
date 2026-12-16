@@ -1,5 +1,5 @@
 // bump this when you change offline.html, the font or any precached icon
-const APP_SHELL = "app-shell-v15";
+const APP_SHELL = "app-shell-v16";
 
 self.addEventListener("install", (event) => {
     self.skipWaiting();
@@ -10,6 +10,7 @@ self.addEventListener("install", (event) => {
                 cache.addAll([
                     "/offline.html",
                     "/fonts/die-grotesk-b-regular.woff2",
+                    "/fonts/die-grotesk-a-regular.woff2",
                     "/icons/escea_logo_orange.svg",
                     "/icons/log_search_light.png",
                     "/icons/info_circle_light.png",

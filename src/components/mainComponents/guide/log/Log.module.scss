@@ -17,21 +17,37 @@
         }
     }
 
-    // Rotation / Overview / Close-up tabs, with a progress line underneath:
-    // a small square under each tab, gaps in the line around the squares,
-    // and the line filled dark up to the active tab. The line starts at the
-    // first square and ends at the last one.
+    // Rotation / Overview / Close-up tabs: a full-width tab bar joined to the bottom
+    // of the media. The active tab is dark, so it reads as part of the media above.
+    //
+    // Under the tabs runs a progress line: a small square under each tab, gaps in the
+    // line around the squares, and the line filled dark up to the active tab. The line
+    // starts at the first square and ends at the last one.
     $line-filled: $color-dark;
-    // solid greys (not see-through), so line pieces drawn over the base line don't look darker
+    // solid greys (not see-through), so line pieces drawn over each other don't look darker
     $line-empty: mix($color-dark, $color-light, 15%);
     $square-empty: mix($color-dark, $color-light, 25%);
     $square-size: 0.7rem;
     $square-gap: 0.85rem; // half the gap in the line: half a square plus spacing
+    $line-drop: 1.4rem; // space between the tabs and the line
 
     .stepBtns {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        padding-bottom: $line-width; // room for the line under the tabs
+        // tabs share the full width, however many there are
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        // edge to edge on phones, like the media
+        margin: 0 calc(-1 * $padding-mobile);
+        padding-bottom: calc($line-drop + $square-size * 0.5); // room for the line
+
+        @media screen and (min-width: $breakpoint-mobile) {
+            margin: 0;
+        }
+
+        // only one view: no line, so no room needed for it
+        &:has(> button:only-child) {
+            padding-bottom: 0;
+        }
 
         button {
             // colours of this tab's piece of the line, left and right of its square
@@ -40,14 +56,33 @@
             --square: #{$line-filled};
 
             position: relative;
-            min-height: 4.4rem;
-            padding: 1.3rem 0;
+            min-height: 4.8rem;
+            padding: 1.3rem 0.8rem;
             border: none;
-            background-color: transparent;
+            // grey line along the bottom of the tab bar (drawn inside, so it takes no space)
+            box-shadow: inset 0 (-$line-width) 0 $color-line;
+            background-color: $color-light;
+            color: $color-dark;
             text-align: center;
             cursor: pointer;
             -webkit-appearance: none;
             appearance: none;
+            transition:
+                background-color 0.2s,
+                color 0.2s;
+
+            // grey divider between two tabs
+            & + button {
+                box-shadow:
+                    inset $line-width 0 0 $color-line,
+                    inset 0 (-$line-width) 0 $color-line;
+            }
+
+            @media (hover: hover) {
+                &:not(.active):hover {
+                    background-color: $color-grey;
+                }
+            }
 
             // the line, with a gap in the middle for the square. It reaches 1px into
             // the next tab, so no seam shows where two tabs meet (the overlapping
@@ -57,7 +92,7 @@
                 position: absolute;
                 left: -1px;
                 right: -1px;
-                bottom: 0;
+                bottom: calc(-1 * $line-drop);
                 height: $line-width;
                 background: linear-gradient(
                     to right,
@@ -75,7 +110,7 @@
                 content: "";
                 position: absolute;
                 left: 50%;
-                bottom: calc(($line-width * 0.5) - ($square-size * 0.5));
+                bottom: calc(-1 * $line-drop + ($line-width * 0.5) - ($square-size * 0.5));
                 width: $square-size;
                 height: $square-size;
                 transform: translateX(-50%);
@@ -93,14 +128,19 @@
             }
 
             // only one view: no line or square at all
+            &:only-child::before,
             &:only-child::after {
                 display: none;
             }
 
-            // active tab: orange square, line after it not filled yet
+            // active tab: dark like the media, orange square, line after it not filled yet
             &.active {
                 --line-right: #{$line-empty};
                 --square: #{$color-orange};
+
+                background-color: $color-dark;
+                color: $color-light;
+                box-shadow: none;
             }
 
             // tabs after the active one: not reached yet

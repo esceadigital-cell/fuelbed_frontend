@@ -98,16 +98,25 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 3.2rem 1.6rem;
+    gap: 1.2rem;
 }
 
-// tile: image, then name, then "View guide"
+// card with a grey border: image (with a small gap to the border), then name, then "View guide"
 .fuelbedBtn,
 .noGuideAddedBox {
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
+    height: 100%; // cards in the same row get the same height
+    padding: 0.6rem 0.6rem 1.4rem;
+    border: $line-width solid $color-line;
+    border-radius: $border-radius;
     color: $color-dark;
+
+    // text sits a little further in than the image
+    > :not(.imgWrapper) {
+        padding: 0 0.6rem;
+    }
 
     .imgWrapper {
         order: 1;
@@ -126,6 +135,17 @@
 
 .fuelbedLink {
     display: block;
+
+    .fuelbedBtn {
+        transition: border-color 0.2s;
+    }
+
+    // darker border on hover, only with a mouse (taps on phones would leave it stuck)
+    @media (hover: hover) {
+        &:hover .fuelbedBtn {
+            border-color: $color-dark;
+        }
+    }
 }
 
 .seeGuideBtn {

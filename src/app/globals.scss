@@ -10,6 +10,17 @@ html {
     font-size: 62.5%;
 }
 
+:root {
+    // Extra space under the guide page's bottom bar when the site runs as an installed
+    // app, so the phone's home indicator line doesn't cover the buttons. In the browser
+    // it stays 0.
+    --app-bottom-space: 0px;
+
+    @media (display-mode: standalone) {
+        --app-bottom-space: 2rem;
+    }
+}
+
 html,
 body {
     max-width: 100vw;

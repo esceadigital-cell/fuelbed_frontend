@@ -80,11 +80,11 @@
         }
     }
 
-    // "Overview · 1 of 2" in the bottom-left corner
+    // "Overview · 1 of 2" in the top-right corner (clear of the video controls at the bottom)
     .mediaTag {
         position: absolute;
-        left: 1.2rem;
-        bottom: 1.2rem;
+        top: 1.2rem;
+        right: 1.2rem;
         z-index: 10;
         padding: 0.6rem 0.8rem;
         border: $line-width solid rgba($color-light, 0.1);

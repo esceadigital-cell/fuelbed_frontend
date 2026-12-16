@@ -12,6 +12,13 @@
                 font-weight: 400;
                 font-style: normal;
             }
+            /* body font of the site, used by the downloaded guides dropdown */
+            @font-face {
+                font-family: "Die Grotesk A";
+                src: url("/fonts/die-grotesk-a-regular.woff2") format("woff2");
+                font-weight: 400;
+                font-style: normal;
+            }
             * {
                 box-sizing: border-box;
                 margin: 0;
@@ -57,63 +64,79 @@
                 max-width: 108px;
             }
 
-            /* DOWNLOADED GUIDES DROPDOWN */
+            /* DOWNLOADED GUIDES DROPDOWN, same as on the homepage */
+            svg {
+                display: block;
+                flex: none;
+            }
             .downloadedGuidesWrapper {
-                display: flex;
-                flex-direction: column;
-                position: relative;
+                font-family: "Die Grotesk A", Arial, sans-serif;
+                font-size: 1.5rem;
+                letter-spacing: -0.015rem;
+                line-height: 1.23;
+                -webkit-font-smoothing: antialiased;
+                border-top: 1.5px solid rgba(20, 20, 20, 0.2);
+                border-bottom: 1.5px solid rgba(20, 20, 20, 0.2);
             }
             .dropDownTopBar {
-                /* btnStyles */
-                background-color: transparent;
-                border: 1px solid #edeceb;
-                border-radius: 0.4rem;
-                font-size: 1.3rem;
-                letter-spacing: 0.1rem;
-                /* overrides from ClientFilter */
-                padding: 0.2rem 0.5rem;
                 display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 1rem;
                 width: 100%;
-                font-family: inherit;
-                color: inherit;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.6rem;
+                min-height: 5.2rem;
+                padding: 1.6rem 0;
+                border: none;
+                background-color: transparent;
+                font: inherit;
+                font-weight: 500;
+                letter-spacing: 0;
+                color: #141414;
+                text-align: left;
                 cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
             }
-            .downloadedGuidesHeading {
-                font-size: 1.3rem;
-                letter-spacing: 0.1rem;
+            .downloadedGuidesMeta {
+                display: flex;
+                align-items: center;
+                gap: 1.2rem;
+            }
+            .count {
+                /* small-styles */
+                font-size: 1.2rem;
+                letter-spacing: 0.024rem;
+                line-height: 1.3;
+                color: rgba(20, 20, 20, 0.6);
             }
             .arrowIconWrapper {
                 display: flex;
+                transition: transform 0.2s;
             }
             .arrowIconWrapper.isOpen {
                 transform: rotate(180deg);
             }
             .downloadedGuidesList {
-                position: absolute;
-                top: 100%;
-                width: 100%;
-                max-height: 40rem;
-                overflow-y: auto;
-                padding: 2.5rem 1rem;
                 list-style: none;
-                background-color: #edeceb; /* $color-grey */
-                border: 1px solid rgba(20, 20, 20, 0.5);
-                border-radius: 0.4rem;
-                display: flex;
-                flex-direction: column;
-                gap: 2.5rem;
             }
+            .downloadedGuidesList a {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.6rem;
+                min-height: 5.2rem;
+                padding: 1.6rem 0;
+                border-top: 1.5px solid rgba(20, 20, 20, 0.2);
+                -webkit-tap-highlight-color: transparent;
+            }
+            .openText {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                flex: none;
+            }
+            .downloadedGuidesWrapper[hidden],
             .downloadedGuidesList[hidden] {
                 display: none;
-            }
-            .downloadedGuidesList li {
-                /* p-styles */
-                font-size: 1.5rem;
-                letter-spacing: 0.1rem;
-                line-height: 2rem;
             }
         </style>
     </head>
@@ -127,10 +150,15 @@
         <p>Access your downloaded fuelbed installation guides</p>
 
         <div class="downloadedGuidesWrapper" id="dropdown" hidden>
-            <button class="dropDownTopBar" id="toggle" aria-expanded="false">
-                <span class="downloadedGuidesHeading">Downloaded guides</span>
-                <span class="arrowIconWrapper" id="arrow">
-                    <img src="/icons/chevron_down.png" alt="" width="30" height="30" />
+            <button type="button" class="dropDownTopBar" id="toggle" aria-expanded="false">
+                <span>Downloaded guides</span>
+                <span class="downloadedGuidesMeta">
+                    <span class="count" id="count"></span>
+                    <span class="arrowIconWrapper" id="arrow">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </span>
                 </span>
             </button>
             <ul class="downloadedGuidesList" id="list" hidden></ul>
@@ -139,6 +167,10 @@
         <p id="empty" hidden>No guides downloaded yet</p>
 
         <script>
+            // "Open" with the circled arrow icon, same as the homepage
+            const OPEN_HTML =
+                'Open<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.25" /><path d="M8 12h8M13 9l3 3-3 3" /></svg>';
+
             async function renderGuides() {
                 const stored = JSON.parse(localStorage.getItem("downloadedGuides") || "[]");
 
@@ -159,6 +191,7 @@
                 }
 
                 const list = document.getElementById("list");
+                document.getElementById("count").textContent = String(guides.length);
 
                 guides.forEach((g) => {
                     const li = document.createElement("li");
@@ -168,9 +201,17 @@
                     if (g.fuelbedTitle) params.set("fuelbed", g.fuelbedTitle);
 
                     a.href = `/guide/${g.id}?${params.toString()}`;
-                    a.textContent = [g.modelTitle, g.versionTitle, g.fuelbedTitle]
+
+                    // guide name on the left, "Open" and an arrow on the right
+                    const name = document.createElement("span");
+                    name.textContent = [g.modelTitle, g.versionTitle, g.fuelbedTitle]
                         .filter(Boolean)
                         .join(" - ");
+                    const open = document.createElement("span");
+                    open.className = "openText";
+                    open.innerHTML = OPEN_HTML;
+
+                    a.append(name, open);
                     li.appendChild(a);
                     list.appendChild(li);
                 });
