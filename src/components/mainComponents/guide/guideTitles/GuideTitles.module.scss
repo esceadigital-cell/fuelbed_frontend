@@ -1,9 +1,5 @@
 @use "../../../../styles/variables" as *;
 
-.rows {
-    border-top: $line-width solid $color-line;
-}
-
 .row {
     @include rowStyles;
     display: flex;

@@ -12,7 +12,7 @@ export default function GuideTitles() {
     if (!modelTitle && !versionTitle && !fuelbed) return null;
 
     return (
-        <div className={styles.rows}>
+        <div>
             {modelTitle && (
                 <p className={styles.row}>
                     <span className={styles.label}>Model</span>
