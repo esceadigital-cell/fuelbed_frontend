@@ -119,13 +119,27 @@
                 transition: background-color 0.2s;
             }
 
-            // no line before the first square or after the last one
+            // no line before the first square or after the last one. Done with the
+            // gradient (not clip-path), so every piece of the line is drawn the same way
+            // and they line up exactly on screens with 1x pixels
             &:first-child::before {
-                clip-path: inset(0 0 0 50%);
+                background: linear-gradient(
+                    to right,
+                    transparent 0,
+                    transparent calc(50% + $square-gap),
+                    var(--line-right) calc(50% + $square-gap),
+                    var(--line-right) 100%
+                );
             }
 
             &:last-child::before {
-                clip-path: inset(0 50% 0 0);
+                background: linear-gradient(
+                    to right,
+                    var(--line-left) 0,
+                    var(--line-left) calc(50% - $square-gap),
+                    transparent calc(50% - $square-gap),
+                    transparent 100%
+                );
             }
 
             // only one view: no line or square at all
